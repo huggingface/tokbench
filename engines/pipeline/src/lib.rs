@@ -1,10 +1,9 @@
-use tk_encode::pipeline::{EncodeOptions, Override, Token, Tokenizer};
+use tk_encode::pipeline::{EncodeOptions, Override, Tokenizer};
 use tk_encode::PaddingParams;
 use tokbench_core::{unsupported, Build, Class, Engine, Ids, Info, Model, Padding, Unsupported};
 
 pub struct Adapter {
     tok: Tokenizer,
-    scratch: Vec<Token>,
     name: &'static str,
     options: EncodeOptions,
     threads: usize,
@@ -46,7 +45,6 @@ fn build(
         .map_err(|e| Unsupported(format!("tk-serialize cannot read this config: {e}")))?;
     Ok(Box::new(Adapter {
         tok,
-        scratch: Vec::new(),
         name,
         options: {
             let mut options = EncodeOptions::no_specials();
@@ -88,13 +86,10 @@ impl Engine for Adapter {
     }
 
     fn encode(&mut self, text: &str, out: &mut Ids) {
-        self.scratch.clear();
-        if self
-            .tok
-            .encode_into(text, &self.options, &mut self.scratch)
-            .is_ok()
-        {
-            out.extend(self.scratch.iter().map(|t| t.id()));
+        if let Ok(encodings) = self.tok.encode(text, &self.options).wait() {
+            for encoding in &encodings {
+                out.extend(encoding.ids().iter().map(|t| t.id()));
+            }
         }
     }
 
