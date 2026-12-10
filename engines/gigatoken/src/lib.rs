@@ -47,7 +47,7 @@ mod wired {
         fn info(&self) -> Info {
             Info {
                 name: "gigatoken",
-                version: "0.10.0 (git 34a1599f0c0ae7d7cd0d1c530e6522320158b360)",
+                version: "0.11.0 (git cd5ee648c6202f9e51ac75a2bf9d86cb68d9ba67)",
                 lang: "rust",
                 class: Class::Native,
                 url: "https://github.com/marcelroed/gigatoken",

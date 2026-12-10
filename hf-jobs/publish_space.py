@@ -41,7 +41,7 @@ RUN rustup toolchain install {GIGATOKEN_NIGHTLY} --profile minimal \\
       -Z profile-rustflags build --locked --release -p tokbench \\
       --features rust-engines,gigatoken
 ENV TOKBENCH_FEATURES=rust-engines,gigatoken \\
-    TOKBENCH_GIGATOKEN_REVISION=34a1599f0c0ae7d7cd0d1c530e6522320158b360 \\
+    TOKBENCH_GIGATOKEN_REVISION=cd5ee648c6202f9e51ac75a2bf9d86cb68d9ba67 \\
     TOKBENCH_RUST_TOOLCHAIN={GIGATOKEN_NIGHTLY} \\
     TOKBENCH_SKIP_BUILD=1
 '''

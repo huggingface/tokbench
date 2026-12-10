@@ -13,5 +13,5 @@ tokbench-core.workspace = true
 # plus the OpenAI split regex, which is what can actually be compared
 # id-for-id against the reference. Both are linked so the engine can report
 # whichever configuration the model supports.
-bpe = "=0.2.1"
-bpe-openai = "=0.3.0"
+bpe = "=0.2.4"
+bpe-openai = "=0.3.3"

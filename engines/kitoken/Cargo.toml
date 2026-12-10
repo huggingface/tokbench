@@ -12,4 +12,4 @@ tokbench-core.workspace = true
 # Default features already include `convert`, which is what provides
 # `from_tokenizers_file`. Left at defaults rather than hand-picked so the
 # engine is measured in the configuration a user gets from `cargo add kitoken`.
-kitoken = "=0.11.0"
+kitoken = "=0.11.1"

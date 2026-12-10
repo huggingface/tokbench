@@ -136,7 +136,7 @@ class PublishSpaceTests(unittest.TestCase):
         self.assertIn("-fuse-ld=lld", recipe)
         self.assertIn("lld python3-dev", recipe)
         self.assertIn(
-            "TOKBENCH_GIGATOKEN_REVISION=34a1599f0c0ae7d7cd0d1c530e6522320158b360",
+            "TOKBENCH_GIGATOKEN_REVISION=cd5ee648c6202f9e51ac75a2bf9d86cb68d9ba67",
             recipe,
         )
         self.assertIn("python3-dev", recipe)

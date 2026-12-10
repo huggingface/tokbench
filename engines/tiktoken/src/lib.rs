@@ -55,7 +55,7 @@ impl Engine for Adapter {
     fn info(&self) -> Info {
         Info {
             name: "tiktoken",
-            version: "0.12.0",
+            version: "0.12.1",
             lang: "rust",
             class: Class::Native,
             url: "https://github.com/zurawiki/tiktoken-rs",

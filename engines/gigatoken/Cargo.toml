@@ -21,7 +21,7 @@ description = "tokbench engine: gigatoken."
 # not relocatable. `hf-jobs/prepare_gigatoken.py` does all of this in CI.
 [dependencies]
 tokbench-core.workspace = true
-# gigatoken_rs = { package = "gigatoken", git = "https://github.com/marcelroed/gigatoken", rev = "34a1599f0c0ae7d7cd0d1c530e6522320158b360" }
+# gigatoken_rs = { package = "gigatoken", git = "https://github.com/marcelroed/gigatoken", rev = "cd5ee648c6202f9e51ac75a2bf9d86cb68d9ba67" }
 
 # Sizes the pool gigatoken's own `encode_docs_ragged` fans out over.
 rayon = "1"

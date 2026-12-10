@@ -2,8 +2,6 @@ use tokbench_core::{unsupported, Build, Class, Engine, Ids, Info, Model, Unsuppo
 
 pub struct Adapter {
     tok: fastokens::Tokenizer,
-    pool: Option<rayon::ThreadPool>,
-    threads: usize,
 }
 
 impl Build for Adapter {
@@ -14,11 +12,7 @@ impl Build for Adapter {
         }
         let tok = fastokens::Tokenizer::from_file(&path)
             .map_err(|e| Unsupported(format!("fastokens cannot load this config: {e}")))?;
-        Ok(Box::new(Adapter {
-            tok,
-            pool: None,
-            threads: 1,
-        }))
+        Ok(Box::new(Adapter { tok }))
     }
 }
 
@@ -26,12 +20,12 @@ impl Engine for Adapter {
     fn info(&self) -> Info {
         Info {
             name: "fastokens",
-            version: "0.3.1",
+            version: "0.3.7",
             lang: "rust",
             class: Class::Native,
             url: "https://github.com/Atero-ai/fastokens",
             also_computes: "",
-            internally_parallel: self.threads > 1,
+            internally_parallel: fastokens::fanout::threads() > 1,
         }
     }
 
@@ -45,29 +39,15 @@ impl Engine for Adapter {
         true
     }
 
+    // Unlike 0.3.1 (rayon), 0.3.7 batches on its own process-wide pool, sized
+    // once from `FASTOKENS_BPE_THREADS` or the core count, not on rayon. Only
+    // that width can be honoured.
     fn set_threads(&mut self, threads: usize) -> bool {
-        if threads == 0 {
-            return false;
-        }
-        self.pool = if threads > 1 {
-            match rayon::ThreadPoolBuilder::new().num_threads(threads).build() {
-                Ok(pool) => Some(pool),
-                Err(_) => return false,
-            }
-        } else {
-            None
-        };
-        self.threads = threads;
-        true
+        threads == fastokens::fanout::threads()
     }
 
     fn encode_batch(&mut self, texts: &[&str], out: &mut Ids) {
-        let encode = || self.tok.encode_batch(texts, false);
-        let encoded = match &self.pool {
-            Some(pool) => pool.install(encode),
-            None => encode(),
-        };
-        if let Ok(batch) = encoded {
+        if let Ok(batch) = self.tok.encode_batch(texts, false) {
             for ids in &batch {
                 out.extend_from_slice(ids);
             }

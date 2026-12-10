@@ -14,7 +14,7 @@ LOCK_DESTINATION = ROOT / "Cargo.lock"
 DEPENDENCY = (
     'gigatoken_rs = { package = "gigatoken", '
     'git = "https://github.com/marcelroed/gigatoken", '
-    'rev = "34a1599f0c0ae7d7cd0d1c530e6522320158b360" }'
+    'rev = "cd5ee648c6202f9e51ac75a2bf9d86cb68d9ba67" }'
 )
 
 
@@ -29,8 +29,8 @@ def main() -> None:
     lock = LOCK_SOURCE.read_text()
     expected_source = (
         "git+https://github.com/marcelroed/gigatoken?"
-        "rev=34a1599f0c0ae7d7cd0d1c530e6522320158b360#"
-        "34a1599f0c0ae7d7cd0d1c530e6522320158b360"
+        "rev=cd5ee648c6202f9e51ac75a2bf9d86cb68d9ba67#"
+        "cd5ee648c6202f9e51ac75a2bf9d86cb68d9ba67"
     )
     if expected_source not in lock:
         raise SystemExit(f"{LOCK_SOURCE} does not pin the expected Gigatoken revision")

@@ -72,16 +72,17 @@ def aggregate_scaling(
 
     curves = [{point["threads"]: point for point in curve} for curve in values]
     threads = sorted(curves[0])
-    if not threads or threads[0] != 1:
-        raise IncompatibleReports(f"{where} has no 1-thread baseline")
+    if not threads:
+        raise IncompatibleReports(f"{where} has no points")
     if any(sorted(curve) != threads for curve in curves[1:]):
         raise IncompatibleReports(f"{where} has different thread counts")
 
     output = []
     for count in threads:
         rates = [float(curve[count]["mbps"]) for curve in curves]
+        # 0.0 is the harness's "no 1-thread baseline" marker, kept as is.
         efficiencies = [
-            100.0 * rate / (count * float(curve[1]["mbps"]))
+            100.0 * rate / (count * float(curve[1]["mbps"])) if 1 in curve else 0.0
             for rate, curve in zip(rates, curves)
         ]
         output.append(

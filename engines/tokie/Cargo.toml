@@ -9,8 +9,6 @@ description = "tokbench engine: tokie (chonkie) Aho-Corasick backtracking BPE / 
 [dependencies]
 tokbench-core.workspace = true
 
-# Default features only. The `build` feature pulls in `tokenizers`,
-# `tiktoken-rs`, `ureq` and `zip` for converting HF repos into `.tkz`; that is
-# a model-preparation concern (`make models`), not something the benchmark
-# process should link.
-tokie = { version = "=0.1.4", default-features = false }
+# Default features off: the default `hub` feature downloads from the Hub, and
+# the benchmark loads local files only.
+tokie = { version = "=0.2.1", default-features = false }

@@ -34,7 +34,7 @@ impl Engine for Adapter {
     fn info(&self) -> Info {
         Info {
             name: "rust-gems-bpe",
-            version: "bpe 0.2.1 / bpe-openai 0.3.0",
+            version: "bpe 0.2.4 / bpe-openai 0.3.3",
             lang: "rust",
             class: Class::Native,
             url: "https://github.com/github/rust-gems",
