@@ -348,6 +348,21 @@ pub fn measure_decode(
     id_chunks: &[Ids],
     reps: usize,
 ) -> Result<DecodeMeasure, Unsupported> {
+    // Decode feeds every engine the reference's ids, including added tokens
+    // an engine's own vocab may not hold (tokie 0.1.4 indexes out of bounds
+    // on deepseek-v4's). A panic is a finding about that engine, not a reason
+    // to lose the run.
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        decode_timed(engine, id_chunks, reps)
+    }))
+    .unwrap_or_else(|_| unsupported("panicked while decoding"))
+}
+
+fn decode_timed(
+    engine: &mut dyn Engine,
+    id_chunks: &[Ids],
+    reps: usize,
+) -> Result<DecodeMeasure, Unsupported> {
     let tokens: usize = id_chunks.iter().map(|c| c.len()).sum();
     if tokens == 0 {
         return unsupported("no reference ids to decode");
@@ -944,6 +959,26 @@ mod tests {
         // The hash has to discriminate, or verification is a no-op that
         // passes everything.
         assert_ne!(text_hash("abc"), text_hash("acb"));
+    }
+
+    struct DecodePanics;
+    impl Engine for DecodePanics {
+        fn info(&self) -> Info {
+            Bytes.info()
+        }
+        fn encode(&mut self, text: &str, out: &mut Ids) {
+            Bytes.encode(text, out)
+        }
+        fn decode(&mut self, _ids: &[u32], _out: &mut String) -> Result<(), Unsupported> {
+            panic!("index out of bounds")
+        }
+    }
+
+    #[test]
+    fn decode_panic_is_unsupported_not_a_lost_run() {
+        let id_chunks = vec![vec![104, 105]];
+        let why = measure_decode(&mut DecodePanics, &id_chunks, 1).unwrap_err();
+        assert_eq!(why.0, "panicked while decoding");
     }
 
     #[test]
