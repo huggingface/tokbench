@@ -3,7 +3,7 @@ use std::hint::black_box;
 
 use tk_encode_size::models::bpe::{BpeConfig, Merges, Vocab, BPE};
 use tk_encode_size::pipeline::{EncodeOptions, Model, PostProcessor, PreTokenizer, Tokenizer};
-use tk_encode_size::vocab::bucket_added_vocabulary::AddedVocabulary;
+use tk_encode_size::vocab::AddedVocabulary;
 
 fn bpe_tokenizer(pre: PreTokenizer) -> Tokenizer {
     let vocab: Vocab = [
@@ -30,6 +30,7 @@ fn bpe_tokenizer(pre: PreTokenizer) -> Tokenizer {
     Tokenizer::from_parts(
         AddedVocabulary::new(),
         Vec::new(),
+        None,
         pre,
         Model::BPE(model),
         PostProcessor::default(),
@@ -80,13 +81,11 @@ fn main() {
     let pre = {
         #[cfg(feature = "crate-unicode-scripts")]
         {
-            PreTokenizer::UnicodeScripts(
-                tk_encode_size::pre_tokenizers::unicode_scripts::UnicodeScripts::new(),
-            )
+            PreTokenizer::UnicodeScripts(tk_encode_size::pre_tokenizers::UnicodeScripts::new())
         }
         #[cfg(not(feature = "crate-unicode-scripts"))]
         {
-            PreTokenizer::Whitespace(tk_encode_size::pre_tokenizers::whitespace::Whitespace)
+            PreTokenizer::Whitespace(tk_encode_size::pre_tokenizers::Whitespace)
         }
     };
     let tokenizer = bpe_tokenizer(pre);
@@ -134,23 +133,17 @@ fn main() {
     }
     #[cfg(feature = "crate-wordpiece")]
     {
-        let vocab: ahash::AHashMap<String, u32> =
-            [("[UNK]".to_owned(), 0), ("hello".to_owned(), 1)]
-                .into_iter()
-                .collect();
         let mut config = tk_encode_size::models::wordpiece::WordPieceConfig::default();
-        config.vocab = vocab;
+        config.vocab = [("[UNK]".to_owned(), 0), ("hello".to_owned(), 1)]
+            .into_iter()
+            .collect();
         let model = tk_encode_size::models::wordpiece::WordPiece::from_config(config).unwrap();
         black_box(tokenize(&model, "hello"));
     }
     #[cfg(feature = "crate-wordlevel")]
     {
-        let vocab: ahash::AHashMap<String, u32> =
-            [("<unk>".to_owned(), 0), ("hello".to_owned(), 1)]
-                .into_iter()
-                .collect();
         let model = tk_encode_size::models::wordlevel::WordLevel::builder()
-            .vocab(vocab)
+            .vocab([("<unk>".to_owned(), 0), ("hello".to_owned(), 1)])
             .build()
             .unwrap();
         black_box(tokenize(&model, "hello"));
@@ -159,8 +152,8 @@ fn main() {
     {
         use tk_encode_size::pipeline::Normalize;
         black_box(
-            tk_encode_size::normalizers::unicode::NFC
-                .normalize("e\u{301}", 0)
+            tk_encode_size::normalizers::NFC
+                .normalize("e\u{301}")
                 .unwrap(),
         );
     }

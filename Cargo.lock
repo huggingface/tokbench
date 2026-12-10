@@ -167,8 +167,9 @@ checksum = "5e764a1d40d510daf35e07be9eb06e75770908c27d411ee6c92109c9840eaaf7"
 
 [[package]]
 name = "bitcannon"
-version = "0.1.0-dev.2"
-source = "git+https://github.com/huggingface/tokenizers?rev=76f57f25a39f139d92ae861db950b7830951e6d2#76f57f25a39f139d92ae861db950b7830951e6d2"
+version = "0.1.0-rc.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "39caf63958cfc91b84d3509061df81000236c2d8a3e635660a50087f197656ff"
 
 [[package]]
 name = "bitflags"
@@ -2511,8 +2512,9 @@ checksum = "1f3ccbac311fea05f86f61904b462b55fb3df8837a366dfc601a0161d0532f20"
 
 [[package]]
 name = "tk-convert"
-version = "0.1.0-dev.2"
-source = "git+https://github.com/huggingface/tokenizers?rev=76f57f25a39f139d92ae861db950b7830951e6d2#76f57f25a39f139d92ae861db950b7830951e6d2"
+version = "0.1.0-rc.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e593e3f6e534aa748579ee580bd5703e2e849d93a2ca2dedf7273bc00e3a604f"
 dependencies = [
  "bitcannon",
  "serde_json",
@@ -2521,19 +2523,18 @@ dependencies = [
 
 [[package]]
 name = "tk-encode"
-version = "0.1.0-dev.2"
-source = "git+https://github.com/huggingface/tokenizers?rev=76f57f25a39f139d92ae861db950b7830951e6d2#76f57f25a39f139d92ae861db950b7830951e6d2"
+version = "0.1.0-rc.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ff7368fff616fc4ebda81b2b0e0427bd69c250c2feae01e470b4678c7a8c7568"
 dependencies = [
  "ahash",
  "bitcannon",
  "dary_heap",
- "libc",
  "log",
  "memchr",
  "ptr_hash",
  "rand 0.10.2",
  "rayon",
- "rayon-cond",
  "spm_precompiled",
  "thiserror 2.0.19",
  "unicode-normalization",
@@ -2545,8 +2546,9 @@ dependencies = [
 
 [[package]]
 name = "tk-serialize"
-version = "0.1.0-dev.2"
-source = "git+https://github.com/huggingface/tokenizers?rev=76f57f25a39f139d92ae861db950b7830951e6d2#76f57f25a39f139d92ae861db950b7830951e6d2"
+version = "0.1.0-rc.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b1141fb0da4143474b7ef1cfd225c59d898db672f037ee6329a498e8a552ca3a"
 dependencies = [
  "base64 0.22.1",
  "bitcannon",
@@ -2556,11 +2558,13 @@ dependencies = [
 
 [[package]]
 name = "tk-train"
-version = "0.1.0-dev.2"
-source = "git+https://github.com/huggingface/tokenizers?rev=76f57f25a39f139d92ae861db950b7830951e6d2#76f57f25a39f139d92ae861db950b7830951e6d2"
+version = "0.1.0-rc.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "642ba7e5691ab08c7f92fb047908f98a037180d375526d1a61755dca3eb95258"
 dependencies = [
  "ahash",
  "log",
+ "rayon",
  "serde",
  "thiserror 2.0.19",
  "tk-encode",
@@ -2596,7 +2600,6 @@ dependencies = [
 name = "tokbench-binsize"
 version = "0.1.0"
 dependencies = [
- "ahash",
  "tk-convert",
  "tk-encode",
  "tk-serialize",

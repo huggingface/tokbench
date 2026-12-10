@@ -28,7 +28,8 @@ ENGINES = {
     "llamacpp":       ("crates", [("llama-cpp-2", "0.1.154")]),
     "gigatoken":      ("pypi",   "gigatoken"),
     "executorch":     ("pypi",   "pytorch-tokenizers"),
-    "pipeline":       ("source", "tokenizers main @ 76f57f25 - unreleased source"),
+    "pipeline":       ("crates", [("tk-encode", "0.1.0-rc.6"), ("tk-serialize", "0.1.0-rc.6"),
+                       ("tk-convert", "0.1.0-rc.6")]),
     "iree":           ("source", "iree-org/iree - C source, built from the IREE tree"),
 }
 
