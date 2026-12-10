@@ -76,6 +76,24 @@ class AggregateTests(unittest.TestCase):
             self.assertEqual(result["decode_mbps"], 100)
             self.assertEqual(aggregate["aggregation"]["complete_reports"], 2)
 
+    def test_scaling_without_one_thread_point_keeps_its_rates(self) -> None:
+        # An engine with a fixed-width pool reports one point and no baseline;
+        # the harness marks its efficiency 0.0 rather than inventing one.
+        with tempfile.TemporaryDirectory() as raw:
+            directory = Path(raw)
+            paths = []
+            for name, eight in (("run-01.json", 80), ("run-02.json", 100)):
+                value = report(10, eight)
+                for result in (value["results"][0], value["runs"][0]["results"][0]):
+                    result["scaling"] = [
+                        {"threads": 8, "mbps": eight, "efficiency_pct": 0.0}
+                    ]
+                paths.append(self.write(directory, name, value))
+            result = aggregate_reports(paths)["runs"][0]["results"][0]
+            self.assertEqual(result["scaling"][0]["threads"], 8)
+            self.assertEqual(result["scaling"][0]["mbps"], 90)
+            self.assertEqual(result["scaling"][0]["efficiency_pct"], 0.0)
+
     def test_decode_rates_use_the_median(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             directory = Path(raw)
