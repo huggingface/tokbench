@@ -46,7 +46,13 @@ tk-encode = { version = "=0.1.0-rc.6", package = "tk-encode", default-features =
 # `documents.len() > 1`, so one document is never fanned out however many
 # threads the pool has. `Info::internally_parallel` is reported from the thread
 # count actually set, not hardcoded.
+#
+# `fancy-regex` is the fallback for a `Split` pattern bitcannon has no built-in
+# scanner for (Qwen3.5/Qwen4's `[\p{L}\p{M}]+`, for one). Without it such a
+# config loads and then fails every encode. The Python bindings enable it, so
+# this measures what their users run.
 tk-serialize = { version = "=0.1.0-rc.6", package = "tk-serialize", default-features = false, features = [
+  "fancy-regex",
   "parallelism",
   "deserialize",
   "normalizers",
