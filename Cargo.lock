@@ -2575,7 +2575,6 @@ name = "tokbench-fastokens"
 version = "0.1.0"
 dependencies = [
  "fastokens",
- "rayon",
  "tokbench-core",
 ]
 
