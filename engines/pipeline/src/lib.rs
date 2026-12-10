@@ -1,10 +1,9 @@
-use tk_encode::pipeline::{EncodeOptions, Override, Token, Tokenizer};
+use tk_encode::pipeline::{DecodeOptions, EncodeOptions, Override, Tokenizer};
 use tk_encode::PaddingParams;
 use tokbench_core::{unsupported, Build, Class, Engine, Ids, Info, Model, Padding, Unsupported};
 
 pub struct Adapter {
     tok: Tokenizer,
-    scratch: Vec<Token>,
     name: &'static str,
     options: EncodeOptions,
     threads: usize,
@@ -46,7 +45,6 @@ fn build(
         .map_err(|e| Unsupported(format!("tk-serialize cannot read this config: {e}")))?;
     Ok(Box::new(Adapter {
         tok,
-        scratch: Vec::new(),
         name,
         options: {
             let mut options = EncodeOptions::no_specials();
@@ -78,23 +76,20 @@ impl Engine for Adapter {
     fn info(&self) -> Info {
         Info {
             name: self.name,
-            version: "tk-encode 0.1.0-dev.2 (tokenizers main @ 76f57f25)",
+            version: "tk-encode 0.1.0-rc.6 (tokenizers 1.0.0-rc.6)",
             lang: "rust",
             class: Class::Native,
-            url: "https://github.com/huggingface/tokenizers/tree/76f57f25a39f139d92ae861db950b7830951e6d2",
+            url: "https://github.com/huggingface/tokenizers/tree/v1.0.0-rc.6",
             also_computes: "",
             internally_parallel: self.threads > 1,
         }
     }
 
     fn encode(&mut self, text: &str, out: &mut Ids) {
-        self.scratch.clear();
-        if self
-            .tok
-            .encode_into(text, &self.options, &mut self.scratch)
-            .is_ok()
-        {
-            out.extend(self.scratch.iter().map(|t| t.id()));
+        if let Ok(encodings) = self.tok.encode(text, &self.options).wait() {
+            for encoding in &encodings {
+                out.extend_from_slice(encoding.ids());
+            }
         }
     }
 
@@ -106,7 +101,7 @@ impl Engine for Adapter {
         if threads == 0 {
             return false;
         }
-        tk_encode::parallelism::set_num_threads(threads);
+        tk_encode::parallelism::set_max_threads(threads);
         self.threads = threads;
         true
     }
@@ -115,7 +110,7 @@ impl Engine for Adapter {
         let owned: Vec<String> = texts.iter().map(|t| (*t).to_string()).collect();
         if let Ok(encodings) = self.tok.encode(owned, &self.options).wait() {
             for encoding in &encodings {
-                out.extend(encoding.ids().iter().map(|t| t.id()));
+                out.extend_from_slice(encoding.ids());
             }
         }
     }
@@ -133,7 +128,7 @@ impl Engine for Adapter {
     }
 
     fn decode(&mut self, ids: &[u32], out: &mut String) -> Result<(), Unsupported> {
-        match self.tok.decode(ids, false) {
+        match self.tok.decode(ids, &DecodeOptions::keep_specials()) {
             Ok(s) => {
                 out.push_str(&s);
                 Ok(())
