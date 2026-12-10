@@ -26,7 +26,7 @@ impl Engine for Adapter {
     fn info(&self) -> Info {
         Info {
             name: "fastokens",
-            version: "0.3.1",
+            version: "0.3.7",
             lang: "rust",
             class: Class::Native,
             url: "https://github.com/Atero-ai/fastokens",

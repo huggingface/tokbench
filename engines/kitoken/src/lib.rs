@@ -20,7 +20,7 @@ impl Engine for Adapter {
     fn info(&self) -> Info {
         Info {
             name: "kitoken",
-            version: "0.11.0",
+            version: "0.11.1",
             lang: "rust",
             class: Class::Native,
             url: "https://github.com/Systemcluster/kitoken",

@@ -2,22 +2,23 @@ use tokbench_core::{unsupported, Build, Class, Engine, Ids, Info, Model, Padding
 
 pub struct Adapter {
     tok: tokie::Tokenizer,
+    ends: Vec<usize>,
+    threads: usize,
 }
 
 impl Build for Adapter {
     fn build(model: &Model) -> Result<Box<dyn Engine>, Unsupported> {
-        if let Some(tkz) = model.artifact("model.tkz") {
-            let tok = tokie::Tokenizer::from_file(&tkz)
-                .map_err(|e| Unsupported(format!("tokie cannot read {}: {e}", tkz.display())))?;
-            return Ok(Box::new(Adapter { tok }));
-        }
         let json = model.tokenizer_json();
         if !json.exists() {
-            return Err(Unsupported("no model.tkz and no tokenizer.json".into()));
+            return Err(Unsupported("no tokenizer.json".into()));
         }
-        let tok = tokie::Tokenizer::from_json(&json)
+        let tok = tokie::Tokenizer::open(&json)
             .map_err(|e| Unsupported(format!("tokie cannot load this config: {e}")))?;
-        Ok(Box::new(Adapter { tok }))
+        Ok(Box::new(Adapter {
+            tok,
+            ends: Vec::new(),
+            threads: 1,
+        }))
     }
 }
 
@@ -25,52 +26,49 @@ impl Engine for Adapter {
     fn info(&self) -> Info {
         Info {
             name: "tokie",
-            version: "0.1.4",
+            version: "0.2.1",
             lang: "rust",
             class: Class::Native,
-            url: "https://github.com/chonkie-inc/tokie",
+            url: "https://github.com/feyninc/tokie",
             also_computes: "",
-            internally_parallel: false,
+            internally_parallel: self.threads > 1,
         }
     }
 
     fn encode(&mut self, text: &str, out: &mut Ids) {
-        out.extend_from_slice(&self.tok.encode_ids(text, false));
+        // On failure `out` stays short, which changes the id hash, so the
+        // verification gate reports it instead of it passing as a fast run.
+        let _ = self.tok.encode(text, out);
     }
 
     fn has_native_batch(&self) -> bool {
         true
     }
 
-    fn set_threads(&mut self, _threads: usize) -> bool {
-        false
-    }
-
-    fn encode_batch(&mut self, texts: &[&str], out: &mut Ids) {
-        for encoding in self.tok.encode_batch(texts, false) {
-            out.extend_from_slice(&encoding.ids);
+    fn set_threads(&mut self, threads: usize) -> bool {
+        if threads == 0 {
+            return false;
         }
-    }
-
-    fn set_padding(&mut self, padding: Padding) -> bool {
-        match padding {
-            Padding::Off => {
-                self.tok.no_padding();
-            }
-            Padding::Longest => {
-                self.tok.enable_padding(tokie::PaddingParams::default());
-            }
-        }
+        self.tok.threads(threads);
+        self.threads = threads;
         true
     }
 
+    fn encode_batch(&mut self, texts: &[&str], out: &mut Ids) {
+        self.ends.clear();
+        let _ = self.tok.batch(texts, out, &mut self.ends);
+    }
+
+    // 0.2 pads one sequence to a fixed length (`Plus::pad`), not a batch to
+    // its longest member.
+    fn set_padding(&mut self, padding: Padding) -> bool {
+        matches!(padding, Padding::Off)
+    }
+
     fn decode(&mut self, ids: &[u32], out: &mut String) -> Result<(), Unsupported> {
-        match self.tok.decode(ids) {
-            Some(s) => {
-                out.push_str(&s);
-                Ok(())
-            }
-            None => unsupported("decode returned None (invalid utf-8)"),
+        match self.tok.decode(ids, out, tokie::Specials::Keep) {
+            Ok(()) => Ok(()),
+            Err(e) => unsupported(format!("decode failed: {e}")),
         }
     }
 }
