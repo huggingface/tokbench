@@ -69,19 +69,27 @@ jobs:
         run: cargo run --release -p tokbench --features rust-engines -- --reps 5
 
       # An id mismatch means two engines computed different things. That is a
-      # correctness signal, not a performance one, so it fails the job.
-      - name: Fail on id mismatches
+      # correctness signal, not a performance one, so it fails the job, but
+      # only for the engine this repo ships. A third-party library that
+      # differs is a bug in that library: it is already excluded from every
+      # ranking, and failing here would keep main red on cells we cannot fix.
+      - name: Fail on pipeline id mismatches
         run: |
           python3 - <<'PY'
           import json, sys
           d = json.load(open("tokenizer_bench_results.json"))
-          bad = [f"{r_.get('model','?')}/{r_.get('corpus','?')} {e['tokenizer_name']}"
-                 for run in d.get("runs", [])
-                 for r_ in [run["dataset_metadata"]]
-                 for e in run["results"] if e.get("verified") is False]
+          ours = ("pipeline", "pipeline-no-cache")
+          differ = [(e["tokenizer_name"], f"{r_.get('model','?')}/{r_.get('corpus','?')} {e['tokenizer_name']}")
+                    for run in d.get("runs", [])
+                    for r_ in [run["dataset_metadata"]]
+                    for e in run["results"] if e.get("verified") is False]
+          for name, cell in differ:
+              if name not in ours:
+                  print(f"::warning::ids diverge from the reference: {cell}")
+          bad = [cell for name, cell in differ if name in ours]
           if bad:
-              sys.exit("ids diverge from the reference: " + ", ".join(bad))
-          print("all measured engines agree with the reference")
+              sys.exit("pipeline ids diverge from the reference: " + ", ".join(bad))
+          print("pipeline agrees with the reference")
           PY
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
