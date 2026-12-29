@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Fetch toks at a pinned release and build its static library.
+# Fetch toks at a pinned commit and build its static library.
 #
 # toks is plain C17 plus hand-written arm64 (NEON) and x86-64 (AVX2, AVX-512)
 # kernels, built by its own Makefile with clang. Only `libtoks.a` is built: no
@@ -11,8 +11,8 @@
 
 set -euo pipefail
 
-TOKS_TAG="v0.4.2"
-TOKS_COMMIT="aceb2e496a30d2f72d022d50e398ead12523c704"
+# master after actual-computer/toks#120, past the v0.4.2 tag; toks.h still says 0.4.2.
+TOKS_COMMIT="090878c7b17b59f1c360f63838d07506140671af"
 TOKS_REPO="https://github.com/actual-computer/toks.git"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -22,7 +22,7 @@ CHECKOUT="$VENDOR/toks"
 BUILD="$VENDOR/build"
 LIBDIR="$VENDOR/lib"
 
-echo "==> vendoring toks ${TOKS_TAG} @ ${TOKS_COMMIT:0:12}"
+echo "==> vendoring toks @ ${TOKS_COMMIT:0:12}"
 
 if [ -f "$VENDOR/COMMIT" ] && [ "$(cat "$VENDOR/COMMIT")" = "$TOKS_COMMIT" ] \
    && [ -f "$CHECKOUT/include/toks.h" ]; then
@@ -62,7 +62,7 @@ make -C "$CHECKOUT" -j "$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)" \
   CC="$CC_BIN" AR="$AR_BIN" BUILD_DIR="$BUILD" "$BUILD/libtoks.a"
 cp "$BUILD/libtoks.a" "$LIBDIR/libtoks.a"
 echo "$TOKS_COMMIT" > "$VENDOR/COMMIT"
-echo "${TOKS_TAG#v}" > "$VENDOR/VERSION"
+sed -n 's/^#define TOKS_VERSION *"\(.*\)"/\1/p' "$CHECKOUT/include/toks.h" > "$VENDOR/VERSION"
 
 echo "==> built $LIBDIR/libtoks.a ($(wc -c < "$LIBDIR/libtoks.a" | tr -d ' ') bytes)"
 echo "    now: cargo build --release -p tokbench --features toks"
