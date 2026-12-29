@@ -16,6 +16,7 @@ members = [
     "engines/gigatoken",
     "engines/llamacpp",
     "engines/iree",
+    "engines/toks",
     "engines/executorch",
 ]
 

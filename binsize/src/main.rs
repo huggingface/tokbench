@@ -29,6 +29,8 @@ fn engine(model: &Model) -> Option<Result<Box<dyn Engine>, Unsupported>> {
     return Some(tokbench_llamacpp::Adapter::build(model));
     #[cfg(feature = "iree")]
     return Some(tokbench_iree::Adapter::build(model));
+    #[cfg(feature = "toks")]
+    return Some(tokbench_toks::Adapter::build(model));
     #[cfg(feature = "executorch")]
     return Some(tokbench_executorch::Adapter::build(model));
 
