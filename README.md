@@ -190,7 +190,7 @@ disagree with the reference are marked `differ` and excluded from every ranking.
 | [sentencepiece](engines/sentencepiece) | C++ | cffi | needs `spiece.model` |
 | [llamacpp](engines/llamacpp) | C++ | cffi | needs a GGUF from `scripts/make_gguf.py` |
 | [iree](engines/iree) | C | cffi | gpt2 only |
-| [toks](engines/toks) | C | cffi | `bash engines/toks/scripts/vendor_toks.sh` first; its tables live in `mmap`, outside `measure memory`'s heap count |
+| [toks](engines/toks) | C | cffi | `bash engines/toks/scripts/vendor_toks.sh` first; its compiled tables (4.5–17.6 MiB on the bench models) live in anonymous `mmap`, outside `measure memory`'s heap count |
 | [executorch](engines/executorch) | C++ | cffi | own process: its static PCRE2 preempts fastokens' and degrades it ~18× with correct ids |
 
 `pipeline` and `hf-tokenizers` are the same project reading the same

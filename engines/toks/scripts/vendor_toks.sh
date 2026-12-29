@@ -40,7 +40,7 @@ fi
 # Linux without one, use toks's own pinned LLVM 21.1.8 release tarball
 # (sha256-checked by tools/ci/llvm.sh), the compiler its CI and receipts use.
 clang_major() {
-  "$1" --version 2>/dev/null | sed -n 's/.*clang version \([0-9][0-9]*\).*/\1/p' | head -1
+  { "$1" --version 2>/dev/null || true; } | sed -n 's/.*clang version \([0-9][0-9]*\).*/\1/p' | head -1
 }
 CC_BIN="${CC:-clang}"
 AR_BIN="${AR:-ar}"
