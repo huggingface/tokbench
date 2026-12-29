@@ -190,11 +190,12 @@ disagree with the reference are marked `differ` and excluded from every ranking.
 | [sentencepiece](engines/sentencepiece) | C++ | cffi | needs `spiece.model` |
 | [llamacpp](engines/llamacpp) | C++ | cffi | needs a GGUF from `scripts/make_gguf.py` |
 | [iree](engines/iree) | C | cffi | gpt2 only |
+| [toks](engines/toks) | C | cffi | `bash engines/toks/scripts/vendor_toks.sh` first; its tables live in `mmap`, outside `measure memory`'s heap count |
 | [executorch](engines/executorch) | C++ | cffi | own process: its static PCRE2 preempts fastokens' and degrades it ~18× with correct ids |
 
 `pipeline` and `hf-tokenizers` are the same project reading the same
 `tokenizer.json`, so the gap is the encode path and nothing else. Decode is
-wired for those two plus `tokie`, `tiktoken` and `fastokens`; the rest report
+wired for those two plus `tokie`, `tiktoken`, `fastokens` and `toks`; the rest report
 `decode_unsupported`. One method per adapter, and a welcome PR.
 
 ## Hugging Face Jobs

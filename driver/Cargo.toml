@@ -30,6 +30,7 @@ tokbench-sentencepiece = { path = "../engines/sentencepiece", optional = true }
 tokbench-gigatoken = { path = "../engines/gigatoken", optional = true }
 tokbench-llamacpp = { path = "../engines/llamacpp", optional = true }
 tokbench-iree = { path = "../engines/iree", optional = true }
+tokbench-toks = { path = "../engines/toks", optional = true }
 tokbench-executorch = { path = "../engines/executorch", optional = true }
 
 [features]
@@ -49,6 +50,7 @@ sentencepiece = ["dep:tokbench-sentencepiece"]
 gigatoken = ["dep:tokbench-gigatoken"]
 llamacpp = ["dep:tokbench-llamacpp"]
 iree = ["dep:tokbench-iree"]
+toks = ["dep:tokbench-toks"]
 executorch = ["dep:tokbench-executorch"]
 
 # No system libraries: builds anywhere cargo does, and is what CI runs.

@@ -30,6 +30,7 @@ ENGINES = {
     "executorch":     ("pypi",   "pytorch-tokenizers"),
     "pipeline":       ("source", "tokenizers main @ 76f57f25 - unreleased source"),
     "iree":           ("source", "iree-org/iree - C source, built from the IREE tree"),
+    "toks":           ("source", "actual-computer/toks v0.4.2 - C + asm source, built with its Makefile"),
 }
 
 

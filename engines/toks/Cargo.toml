@@ -1,0 +1,14 @@
+[package]
+name = "tokbench-toks"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "tokbench engine: toks, Actual Computer's C tokenizer with hand-written NEON and AVX2 kernels."
+# Links the static library produced by scripts/vendor_toks.sh, if it is there.
+# No-op (and no C toolchain needed) when it is not, so the workspace still
+# builds for anyone who has not vendored toks.
+build = "build.rs"
+
+[dependencies]
+tokbench-core.workspace = true

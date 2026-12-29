@@ -58,6 +58,7 @@ pub fn native() -> Vec<(&'static str, Ctor)> {
     engine!(v, "gigatoken", "gigatoken", tokbench_gigatoken::Adapter);
     engine!(v, "llamacpp", "llamacpp", tokbench_llamacpp::Adapter);
     engine!(v, "iree", "iree", tokbench_iree::Adapter);
+    engine!(v, "toks", "toks", tokbench_toks::Adapter);
     engine!(v, "executorch", "executorch", tokbench_executorch::Adapter);
 
     v
